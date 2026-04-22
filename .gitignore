@@ -1,0 +1,13 @@
+.DS_Store
+local/
+
+# Xcode — user-specific state
+**/xcuserdata/
+*.xcuserdatad/
+DerivedData/
+*.xcworkspace/xcshareddata/swiftpm/
+
+# Xcode — build artifacts
+build/
+*.ipa
+*.dSYM.zip
