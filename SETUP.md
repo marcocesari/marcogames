@@ -1,14 +1,16 @@
 # Guida di setup — Come costruire la app MarcoGames
 
-Questa guida ti porta da zero fino al gioco che gira sul tuo iPhone o iPad con il gamepad GameSir G8 che funziona. È scritta passo-passo: puoi seguirla anche se non hai mai usato Xcode.
+Questa guida ti porta da zero fino al gioco che gira sul tuo iPhone o iPad con un gamepad Bluetooth che funziona. È scritta passo-passo: puoi seguirla anche se non hai mai usato Xcode.
+
+> **Nota**: questa guida è stata verificata con **Xcode 26** (il workflow è cambiato parecchio rispetto alle versioni precedenti — in particolare le cartelle del progetto sono "sincronizzate" automaticamente dal filesystem, non più trascinate a mano).
 
 ## Cosa ti serve prima di cominciare
 
-- **Un Mac** con macOS abbastanza recente (meglio se macOS 14 Sonoma o più nuovo).
-- **Un iPhone o un iPad** su cui provare il gioco. iOS 16 o superiore.
+- **Un Mac** con macOS abbastanza recente (macOS 15 Sequoia o più nuovo per Xcode 26).
+- **Un iPhone o un iPad** su cui provare il gioco. Serve iOS/iPadOS **26.0 o superiore** (il progetto è configurato con questo target; se hai una versione precedente, abbassa `IPHONEOS_DEPLOYMENT_TARGET` come spiegato sotto).
 - **Un cavo USB** per collegare l'iPhone/iPad al Mac la prima volta (poi si può anche senza, via Wi-Fi).
 - **Un Apple ID**: quello che usi per l'App Store va benissimo. Non serve un "Apple Developer Account" a pagamento per provare l'app sul tuo dispositivo personale.
-- **Il gamepad GameSir G8** carico, e con lo switch in modalità **iOS (G)** — non Android/A.
+- **Un gamepad Bluetooth MFi** (es. GameSir G8 in modalità iOS, DualShock 4/5, Xbox controller) accoppiato al dispositivo via Bluetooth.
 - **Un po' di pazienza**: Xcode è un programma grosso (15+ GB), scaricarlo richiede tempo.
 
 ## Passo 1 — Installare Xcode
@@ -24,148 +26,154 @@ Quando vedi la schermata di benvenuto di Xcode con scritte tipo "Create New Proj
 
 ## Passo 2 — Creare il progetto Xcode
 
-Useremo Xcode per creare un progetto "vuoto" e poi ci trascineremo dentro i file che ho già preparato.
-
-1. In Xcode, vai su menu **File → New → Project…** (oppure premi ⌘ Shift N).
-2. Nella finestra che si apre, in alto seleziona la tab **iOS**.
-3. Scegli il template **App** e clicca **Next**.
-4. Compila la schermata **Choose options for your new project** esattamente così:
+1. In Xcode, vai su menu **File → New → Project…** (oppure premi ⌘⇧N).
+2. Nella finestra che si apre, in alto seleziona la tab **iOS**, scegli il template **App**, clicca **Next**.
+3. Compila la schermata **Choose options for your new project** esattamente così:
    - **Product Name**: `MarcoGames`
    - **Team**: il tuo nome (se non c'è, clicca "Add Account…" e accedi col tuo Apple ID, poi torna indietro e selezionalo)
-   - **Organization Identifier**: `com.fab.marcogames` (puoi cambiare `fab` con quello che vuoi, basta che sia scritto tutto attaccato senza spazi né caratteri strani)
-   - **Bundle Identifier**: si compila da solo, lascialo così (vedrai `com.fab.marcogames.MarcoGames`)
-   - **Interface**: **SwiftUI** ← importante
+   - **Organization Identifier**: `com.marcocesari` (o quello che vuoi, tutto attaccato senza spazi/caratteri strani)
+   - **Bundle Identifier**: si compila da solo (`com.marcocesari.MarcoGames`)
+   - **Interface**: **SwiftUI**
    - **Language**: **Swift**
    - **Storage**: **None**
-   - **Include Tests**: spuntato o no, come vuoi, non cambia nulla
-5. Clicca **Next**.
-6. Xcode ti chiede dove salvare il progetto. Naviga fino alla cartella `marco1/ios/` e clicca **Create**.
+4. Clicca **Next**.
+5. Xcode chiede dove salvare. **Naviga dentro `marcogames/ios/MarcoGames/`** (non solo `marcogames/ios/`). Questo è importante: la cartella `ios/MarcoGames/` esiste già con dentro i file Swift e `WebAssets/` pre-preparati; Xcode creerà il suo progetto `MarcoGames.xcodeproj` e la sottocartella `MarcoGames/` al livello giusto.
+6. Se Xcode chiede di creare un repo git, **togli la spunta** (il repo git sta fuori, alla radice di `marcogames/`).
 
-   Attenzione: Xcode creerà una sottocartella `MarcoGames` dentro `ios/`. Quindi alla fine il percorso sarà `marco1/ios/MarcoGames/MarcoGames.xcodeproj`. Questo è il comportamento corretto.
+   Alla fine avrai questa struttura:
+   ```
+   ios/MarcoGames/
+   ├── MarcoGames.xcodeproj        ← creato da Xcode
+   ├── MarcoGames/                 ← creato da Xcode
+   │   ├── MarcoGamesApp.swift     ← generato da Xcode (DA SOSTITUIRE)
+   │   ├── ContentView.swift       ← generato da Xcode (DA SOSTITUIRE)
+   │   └── Assets.xcassets
+   ├── MarcoGamesApp.swift         ← nostri file (DA SPOSTARE dentro MarcoGames/)
+   ├── ContentView.swift
+   ├── GameWebView.swift
+   ├── GamepadBridge.swift
+   └── WebAssets/                  ← gioco p5.js (DA SPOSTARE dentro MarcoGames/)
+   ```
 
-   Se ti chiede di creare un repo git, **togli la spunta** (il repo git ce l'abbiamo già fuori, in `marco1/`).
+   **Se Xcode dice "A folder named 'MarcoGames' already exists"** → clicca **No / Don't Move to Trash** (la cartella contiene i nostri file; Xcode deve aggiungere i suoi al suo interno).
 
-7. Si apre il progetto. Vedrai sulla sinistra la lista dei file, in cui Xcode ha creato già:
-   - `MarcoGamesApp.swift`
-   - `ContentView.swift`
-   - `Assets.xcassets`
-   - `Preview Content`
-8. **Cancelliamo i due file Swift che Xcode ha creato, perché li sostituiamo con i miei**:
-   - Clicca con il tasto destro su `MarcoGamesApp.swift` → **Delete** → **Move to Trash**.
-   - Stessa cosa per `ContentView.swift` → **Delete** → **Move to Trash**.
+## Passo 3 — Spostare i nostri file dentro il progetto
 
-## Passo 3 — Trascinare dentro i file Swift
+In Xcode 26 non serve più trascinare i file a mano: la cartella `MarcoGames/` al livello del `.xcodeproj` è una **Synchronized Root Group**, cioè Xcode include automaticamente qualunque file (o sottocartella) presente sul filesystem.
 
-Nel Finder apri la cartella `marco1/ios/MarcoGames/`. Trovi questi file:
+Basta spostare (in Finder o via Terminale) i nostri file Swift e `WebAssets/` dentro la cartella `MarcoGames/` (quella allo stesso livello del `.xcodeproj`), sovrascrivendo gli Swift di default generati da Xcode.
 
-- `MarcoGamesApp.swift`
-- `ContentView.swift`
-- `GameWebView.swift`
-- `GamepadBridge.swift`
+Dal Terminale, dalla radice del progetto:
 
-1. Selezionali tutti e quattro (click sul primo, Shift-click sull'ultimo).
-2. Trascinali nella finestra di Xcode, dentro il gruppo `MarcoGames` (quello con la icona della cartella gialla, sotto `MarcoGames` in cima).
-3. Xcode apre un dialogo. Controlla queste impostazioni:
-   - **Copy items if needed**: **DESPUNTATO** (i file sono già nella cartella giusta, non vogliamo copiarli)
-   - **Added folders**: selezionato **Create groups**
-   - **Add to targets**: la casella accanto a `MarcoGames` deve essere **spuntata**
-4. Clicca **Finish**.
+```bash
+cd ios/MarcoGames
+mv MarcoGamesApp.swift ContentView.swift GameWebView.swift GamepadBridge.swift MarcoGames/
+mv WebAssets MarcoGames/
+```
 
-I quattro file adesso sono nella lista di sinistra in Xcode.
+Torna in Xcode: nella barra laterale sinistra ora vedi automaticamente i 4 file Swift + la cartella `WebAssets` dentro il gruppo `MarcoGames`. Se ci sono duplicati di `MarcoGamesApp` o `ContentView`, è perché non hai sovrascritto quelli originali — cancella quelli vecchi e tieni i nostri.
 
-## Passo 4 — Aggiungere la cartella WebAssets (il gioco p5.js)
+> **Attenzione (Xcode 26)**: l'opzione "Create folder references" (cartella blu) non esiste più nella UI. Le sottocartelle dentro la Synchronized Group vengono incluse **mantenendo la struttura di cartelle** nell'app bundle — che è esattamente il comportamento che ci serve. Se apri il file `MarcoGames.xcodeproj/project.pbxproj` vedrai che `WebAssets` è elencato come `PBXFileReference` con `lastKnownFileType = folder` (già configurato nel repo).
 
-Questo passo è delicato: la cartella `WebAssets` deve essere aggiunta come **folder reference** (cartella **blu** in Xcode), non come "group" (cartella gialla). Altrimenti i sottopercorsi dei file non si conservano e il gioco non trova i suoi asset.
+## Passo 4 — Verificare deployment target e orientamento
 
-1. Nel Finder apri `marco1/ios/MarcoGames/`. Vedi la cartella `WebAssets`.
-2. Trascina la cartella `WebAssets` intera dentro Xcode, nel gruppo `MarcoGames`.
-3. Nel dialogo che si apre, imposta così:
-   - **Copy items if needed**: **DESPUNTATO**
-   - **Added folders**: **Create folder references** ← questo è quello importante!
-   - **Add to targets**: `MarcoGames` spuntato
-4. Clicca **Finish**.
+1. Clicca sul nome del progetto `MarcoGames` in cima alla lista a sinistra.
+2. Al centro appare il pannello di configurazione. Vai su **General**.
+3. Scendi fino a **Deployment Info**:
+   - **Minimum Deployments**: deve essere compatibile con la versione iOS del tuo dispositivo. Il progetto è configurato a **iOS 26.0**; se il tuo iPhone ha una versione più vecchia, abbassalo.
+   - **iPhone Orientation / iPad Orientation**: solo **Landscape Left** e **Landscape Right** spuntate.
 
-Ora in Xcode vedi una cartella **blu** chiamata `WebAssets`. Se è **gialla**, hai sbagliato: cancellala (Delete → Remove Reference) e riprova scegliendo "Create folder references".
-
-## Passo 5 — Impostare orientamento e schermo intero
-
-1. In Xcode, clicca sul nome del progetto `MarcoGames` in cima alla lista a sinistra (quello con la icona blu del progetto).
-2. Al centro appare il pannello di configurazione. In alto ci sono le tab: **General**, **Signing & Capabilities**, ecc.
-3. Vai su **General**.
-4. Scendi fino alla sezione **Deployment Info**:
-   - **Minimum Deployments**: metti **iOS 16.0**
-   - **iPhone Orientation**: lascia spuntate solo **Landscape Left** e **Landscape Right**. Togli la spunta a Portrait e Upside Down.
-   - **iPad Orientation**: stessa cosa, solo Landscape Left e Landscape Right.
-   - **Status Bar Style**: metti la spunta su **Hide status bar** e **Requires full screen**.
-5. Scorri ancora più giù, fino a **Supported Destinations**. Devi vedere sia "iPhone" che "iPad". Se manca iPad, clicca il **+** sotto la lista e aggiungilo.
-
-## Passo 6 — Firma e team
+## Passo 5 — Firma e team
 
 1. Sempre nel pannello del progetto, vai su **Signing & Capabilities**.
 2. Assicurati che **Automatically manage signing** sia spuntato.
 3. In **Team**, seleziona il tuo nome (quello che hai aggiunto prima). Se non lo vedi: clicca il pulsante, poi "Add an Account…", accedi con l'Apple ID.
-4. **Bundle Identifier**: lascialo com'è.
 
-Se Xcode segna un errore rosso tipo "Signing for 'MarcoGames' requires a development team", significa che il team non è selezionato: sceglilo dalla lista.
+Se Xcode segna un errore rosso tipo "Signing for 'MarcoGames' requires a development team", il team non è selezionato: sceglilo dalla lista.
 
-## Passo 7 — Collegare il dispositivo e abilitare lo sviluppatore
+## Passo 6 — Collegare il dispositivo e abilitare lo sviluppatore
 
-1. Collega il tuo iPhone/iPad al Mac col cavo USB.
-2. Sblocca il dispositivo. Potrebbe chiederti se "fidarti del computer": tocca **Fidati** e inserisci il codice.
-3. In Xcode, in alto al centro, accanto al pulsante di avvio (il triangolo ▶), c'è un menu che dice "Any iOS Device" o simile. Cliccalo e seleziona il **nome del tuo dispositivo**.
-4. Sul dispositivo devi abilitare la **Modalità sviluppatore** (richiesta da iOS 16 in su):
-   - Vai in **Impostazioni → Privacy e sicurezza → Modalità sviluppatore**.
+1. Collega iPhone/iPad al Mac col cavo USB.
+2. Sblocca il dispositivo. Se chiede "Fidati del computer?", tocca **Fidati** e inserisci il codice.
+3. In Xcode, in alto al centro, accanto al pulsante ▶, c'è un menu che dice "My Mac" o "Any iOS Device". Cliccalo e seleziona il **nome del tuo dispositivo**.
+4. Abilita **Modalità sviluppatore** sul dispositivo:
+   - **Impostazioni → Privacy e sicurezza → Modalità sviluppatore**.
    - Se non la vedi: collegati prima con Xcode e prova a buildare una volta; dopo il primo tentativo apparirà.
-   - Attivala, il dispositivo si riavvia.
-   - Al riavvio conferma "Attiva" e inserisci il codice.
+   - Attivala, il dispositivo si riavvia. Al riavvio conferma "Attiva" e inserisci il codice.
 
-## Passo 8 — Build e Run
+## Passo 7 — Build e Run
 
-1. In Xcode, premi il triangolo ▶ in alto a sinistra (oppure ⌘R).
-2. La prima compilazione ci mette qualche minuto (deve compilare anche le librerie di sistema).
-3. La prima volta che parte sul dispositivo, iOS potrebbe dire "App di sviluppatore non attendibile". Vai su **Impostazioni → Generali → VPN e gestione dispositivi**, trova il tuo Apple ID sotto "App per sviluppatori", entra, tocca **Fidati**.
+1. Premi ▶ in alto a sinistra (oppure ⌘R).
+2. La prima compilazione ci mette qualche minuto.
+3. La prima volta, iOS potrebbe dire "App di sviluppatore non attendibile". Vai su **Impostazioni → Generali → VPN e gestione dispositivi**, trova il tuo Apple ID sotto "App per sviluppatori", entra, tocca **Fidati**.
 4. Riavvia l'app dal dispositivo. Il gioco dovrebbe aprirsi a schermo intero orizzontale.
 
-## Passo 9 — Accoppiare il GameSir G8
+## Passo 8 — Accoppiare il gamepad
 
-1. Sul G8, assicurati che lo switch laterale sia in posizione **G (iOS)**.
-2. Tieni premuto il pulsante Home del G8 finché non lampeggia in modalità pairing.
-3. Sul iPhone/iPad vai in **Impostazioni → Bluetooth**. Accendi il Bluetooth se non è già su.
-4. Aspetta che appaia "GameSir G8" nella lista dispositivi, toccalo per accoppiarlo.
-5. Apri la app MarcoGames. Sei nel menu principale:
-   - Scegli **I have a controller**.
-   - La prima volta ti guida nella mappatura: ti dice "Press MOVE LEFT", premi una freccia, ecc. Fai tutta la sequenza.
-   - Se la mappatura parte e riconosce i bottoni, il ponte funziona. 🎉
+1. Metti il gamepad in pairing mode (per il GameSir G8 tieni premuto Home; switch in posizione **G/iOS**).
+2. **Impostazioni → Bluetooth** sul dispositivo, accoppia il gamepad.
+3. Apri la app MarcoGames. Il gamepad funziona subito: mappatura standard W3C già pre-configurata per `GamepadBridge.swift`.
+
+Se il gamepad non è connesso, l'app mostra i controlli touch on-screen come fallback. Appena il gamepad si connette, i touch spariscono.
+
+## Passo 9 — Icona dell'app (opzionale)
+
+L'app ha lo slot icona predisposto ma vuoto (vedrai un'icona bianca di default sul dispositivo finché non la popoli). Per aggiungerla:
+
+1. Prepara un PNG **1024×1024** (sfondo opaco, no trasparenza, no angoli arrotondati — ci pensa iOS).
+2. In Xcode, nella barra laterale, apri `MarcoGames/Assets.xcassets → AppIcon`.
+3. Trascina il PNG nel riquadro "Any Appearance" (il primo, in alto). Facoltativo: versioni "Dark" e "Tinted" nei riquadri successivi.
+4. Rebuild (⌘R). L'icona appare sul dispositivo.
+
+## Debug con Safari Web Inspector
+
+Il gioco gira dentro un `WKWebView`. Per ispezionare JS/console/network:
+
+1. Sul Mac: **Safari → Settings → Advanced → Show features for web developers**.
+2. Sul dispositivo iOS: **Impostazioni → App → Safari → Advanced → Web Inspector**.
+3. Builda in DEBUG (default in Xcode quando premi ▶). `webView.isInspectable = true` è già guardato da `#if DEBUG` in `GameWebView.swift`.
+4. Apri Safari → menu **Develop → [nome-dispositivo] → MarcoGames**.
+
+## Come aggiornare il gioco p5.js
+
+**Nota importante**: la copia di `WebAssets/new_super_mario_bros_2d_all_stars/` bundle nell'app contiene **patch iOS-specifiche** in `sketch.js` e `src/mobile.js` che non esistono nel repo sorgente originale del gioco. Non sovrascrivere la copia bundled a cuor leggero — perderesti le patch.
+
+Le patch servono a aggirare bug di `WKWebView` con URL `file://`:
+- Shim Web Audio in `sketch.js` (`_loadSoundNative`) perché `loadSound` di p5.sound si blocca.
+- Caricamento suoni differito con `setTimeout` per non bloccare `preload()`.
+- Mappatura gamepad pre-configurata in `setup()`.
+- Controlli touch nascosti quando il gamepad nativo è connesso (`mobile.js`).
+
+Il piano a lungo termine è spostare il gioco su GitHub Pages (`https://marcocesari.github.io/...`) — in quel caso la maggior parte di queste patch sparisce, perché HTTPS non soffre dei bug di `file://`.
 
 ## Cosa fare se qualcosa non va
 
-**Il gioco non si apre, schermo nero o errore "WebAssets non trovato"**
-→ La cartella WebAssets non è stata aggiunta come "folder reference" (cartella blu). Rimuovi e riaggiungi con l'opzione giusta (Passo 4).
+**Schermo nero, nessun errore nella console**
+→ Probabile deployment target più alto della versione iOS del device. Controlla Passo 4.
 
-**Il gamepad non viene riconosciuto, la app resta ferma sul menu con "Waiting for controller…"**
-→ Prova a uscire e rientrare nella app col gamepad già connesso. Se il G8 non si connette al sistema, controlla lo switch (deve essere su G), spegni/accendi, verifica in Impostazioni → Bluetooth.
+**"WebAssets non trovato" (testo rosso su nero)**
+→ La cartella `WebAssets` non è finita dentro la Synchronized Group. Verifica che sia dentro `ios/MarcoGames/MarcoGames/WebAssets/` (e non un livello più su).
 
 **Xcode dice "Could not launch MarcoGames" o errori di firma**
-→ Pannello progetto → Signing & Capabilities → verifica che il Team sia selezionato. Se l'Apple ID è appena stato aggiunto, aspetta qualche minuto che Xcode generi i certificati.
+→ Pannello progetto → Signing & Capabilities → verifica che il Team sia selezionato.
 
 **Errore "Device is locked"**
 → Sblocca il dispositivo e premi di nuovo ▶.
 
-**Nel gioco il d-pad va ma i bottoni no**
-→ Rifai la mappatura: nella app tocca il titolo del gioco o chiudi/riapri, dovrebbe rimettere in mappatura. Mappatura salvata solo per sessione al momento.
+**Il gamepad è accoppiato ma non muove Mario**
+→ Controlla che `window.__p5NativeHost` sia `true` in Safari Web Inspector. Se lo è, controlla che `gpMapped` sia `true` e `gpMapping.jump === 0`. Se tutto ok, verifica che `navigator.getGamepads()` ritorni il gamepad sintetico (deve avere `id` che contiene "Native iOS Gamepad").
 
-## Come aggiornare il gioco in futuro
-
-Quando modifichi il gioco p5.js (nel repo `/Users/marco/code/new_super_mario_bros_2d_all_stars/`), per vedere i cambiamenti nella app iOS devi ricopiare i file dentro `WebAssets/new_super_mario_bros_2d_all_stars/` dentro il progetto. Il modo più semplice è un piccolo script che copia la cartella (lo possiamo scrivere quando serve).
+**Nessun suono**
+→ Controlla in Safari Web Inspector: `getAudioContext().state` deve essere `"running"`. I suoni passano dallo shim `_loadSoundNative` che usa Web Audio direttamente (p5.sound non funziona in `WKWebView`).
 
 ## Riepilogo del flusso
 
 ```
-Gamepad G8 (Bluetooth)
-        ↓ (MFi protocol, via iOS)
+Gamepad Bluetooth (MFi)
+        ↓ (protocollo MFi, via iOS)
 GCController framework
         ↓
-GamepadBridge.swift (polling 60Hz)
+GamepadBridge.swift (polling 60Hz via CADisplayLink)
         ↓ (JSON via evaluateJavaScript)
 window.__nativeGamepadUpdate()
         ↓
@@ -176,4 +184,4 @@ src/input.js pollGamepad()
 Gioco Mario: movimento, salto, ecc.
 ```
 
-Tutto il pezzo "web" resta identico alla versione che gira in Chrome e nei browser mobili, quindi il gioco continua a funzionare anche da browser senza la app iOS.
+Il codice web continua a funzionare identico in Chrome e nei browser mobili — `window.__p5NativeHost` è undefined fuori dalla app iOS, quindi tutte le patch iOS sono no-op nel browser normale.

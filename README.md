@@ -37,19 +37,25 @@ un no-op quando non c'è un host nativo.
 ## Struttura del repo
 
 ```
-marco1/
+marcogames/
 ├── README.md                  questo file
 ├── SETUP.md                   guida passo-passo per costruire l'app
+├── CLAUDE.md                  note per Claude Code (invarianti, patch, piani)
 ├── .gitignore
-├── ios/                       codice Swift + asset web dell'app iOS
+├── design/
+│   └── app-icon-source.png    sorgente 1254×1254 della icona app
+├── ios/                       app iOS
 │   └── MarcoGames/
-│       ├── MarcoGamesApp.swift
-│       ├── ContentView.swift
-│       ├── GameWebView.swift
-│       ├── GamepadBridge.swift
-│       └── WebAssets/
-│           └── new_super_mario_bros_2d_all_stars/
-│               └── …snapshot del gioco p5.js…
+│       ├── MarcoGames.xcodeproj
+│       └── MarcoGames/
+│           ├── MarcoGamesApp.swift
+│           ├── ContentView.swift
+│           ├── GameWebView.swift
+│           ├── GamepadBridge.swift
+│           ├── Assets.xcassets/
+│           └── WebAssets/
+│               └── new_super_mario_bros_2d_all_stars/
+│                   └── …snapshot patchato del gioco p5.js…
 └── web-bridge/
     └── native-gamepad-bridge.js   sorgente unica dello shim JS
 ```
@@ -58,6 +64,10 @@ Lo shim `native-gamepad-bridge.js` è mantenuto come sorgente unica in
 `web-bridge/`; viene anche applicato al repo p5js originale
 (`/Users/marco/code/new_super_mario_bros_2d_all_stars/src/`) e il file
 corrispondente è stato copiato in `WebAssets/` per essere incluso nel bundle.
+
+La copia bundled di `WebAssets/new_super_mario_bros_2d_all_stars/` contiene
+patch iOS-specifiche in `sketch.js` e `src/mobile.js` (non presenti nel repo
+sorgente) — vedi `CLAUDE.md` per dettagli prima di rigenerarla.
 
 ## Per cominciare
 
@@ -80,11 +90,15 @@ L'approccio è lo stesso usato qui:
 
 ## Stato
 
-Prototipo minimo. Testato su: (da compilare dopo il primo build).
+Funziona end-to-end sul dispositivo fisico.
 
-- [ ] Compilazione su Xcode 15+
-- [ ] Esecuzione su iPhone (iOS 16+)
-- [ ] Esecuzione su iPad (iOS 16+)
-- [ ] Gamepad GameSir G8 in modalità iOS (switch G)
-- [ ] Mappatura e movimento Mario funzionanti
-- [ ] Salto + Yoshi (call/dismount) mappati
+- [x] Compilazione su Xcode 26
+- [x] Esecuzione su iPhone (iOS 26+)
+- [ ] Esecuzione su iPad (non ancora testato)
+- [x] Gamepad Bluetooth MFi (testato con DualShock; GameSir G8 atteso uguale)
+- [x] Mappatura e movimento Mario
+- [x] Salto + Yoshi call/dismount
+- [x] Audio (via shim Web Audio, workaround WKWebView — vedi `CLAUDE.md`)
+- [x] Fallback controlli touch quando il gamepad non è connesso
+- [x] Banner di connessione/disconnessione gamepad
+- [x] Icona app

@@ -272,6 +272,7 @@ function draw() {
   pop();
   drawHUD();
   drawTouchControls();
+  drawNativeGamepadBanner();
 
   if (game.state === 'levelComplete') {
     levelCompleteTimer--;
