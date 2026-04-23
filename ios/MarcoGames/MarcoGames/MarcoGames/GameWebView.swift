@@ -15,6 +15,11 @@ struct GameWebView: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
+    // Game loaded from GitHub Pages — flipping to bundle-local would need the
+    // old loadFileURL + allowFileAccessFromFileURLs workarounds reinstated
+    // (see git history pre-Apr 2026).
+    private static let gameURL = URL(string: "https://marcocesari.github.io/new_super_mario_bros_2d_all_stars/")!
+
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
 
@@ -22,12 +27,6 @@ struct GameWebView: UIViewRepresentable {
         // la musica del gioco non parte finché non si tocca lo schermo).
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
-
-        // Allow file:// pages to load other file:// resources as same-origin.
-        // p5.sound's AudioWorklet module fetch otherwise fails with
-        // "Cross-origin script load denied", which blocks p5 setup entirely.
-        config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
-        config.setValue(true, forKey: "allowUniversalAccessFromFileURLs")
 
         // Iniettiamo un flag globale PRIMA che gli script della pagina partano,
         // così native-gamepad-bridge.js capisce di essere dentro l'app iOS.
@@ -63,13 +62,7 @@ struct GameWebView: UIViewRepresentable {
         // Carica index.html dal bundle. Il path è
         // WebAssets/new_super_mario_bros_2d_all_stars/index.html (mantenuto come
         // cartella referenziata in Xcode, non "group", per preservare struttura).
-        if let indexURL = Bundle.main.url(
-            forResource: "index",
-            withExtension: "html",
-            subdirectory: "WebAssets/new_super_mario_bros_2d_all_stars"
-        ) {
-            webView.loadFileURL(indexURL, allowingReadAccessTo: Bundle.main.bundleURL)
-        }
+        webView.load(URLRequest(url: Self.gameURL))
 
         // Avviamo il ponte gamepad. Lo teniamo nel coordinator per evitare
         // che venga deallocato quando makeUIView finisce.

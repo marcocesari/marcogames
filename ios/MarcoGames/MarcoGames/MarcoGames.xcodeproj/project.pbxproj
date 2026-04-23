@@ -6,13 +6,8 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		FAB000000000000000000002 /* WebAssets in Resources */ = {isa = PBXBuildFile; fileRef = FAB000000000000000000001 /* WebAssets */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXFileReference section */
 		019E703F2F99558500C117D1 /* MarcoGames.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MarcoGames.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		FAB000000000000000000001 /* WebAssets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = WebAssets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -38,7 +33,6 @@
 			isa = PBXGroup;
 			children = (
 				019E70412F99558500C117D1 /* MarcoGames */,
-				FAB000000000000000000001 /* WebAssets */,
 				019E70402F99558500C117D1 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -116,7 +110,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FAB000000000000000000002 /* WebAssets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
