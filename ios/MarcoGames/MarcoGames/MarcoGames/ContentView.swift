@@ -48,28 +48,23 @@ extension Game {
 private let brandRed  = Color(red: 0.86, green: 0.15, blue: 0.15)   // #DC2626
 private let brandBlue = Color(red: 0.23, green: 0.51, blue: 0.96)   // #3B82F6
 
-/// Small brand mark used as the wordmark's leading glyph: a gamepad
-/// SF Symbol split vertically — red on the left half, blue on the right.
-/// A nod to Bologna's rossoblù home kit, applied to the gamepad shape.
+/// Wordmark glyph: a gamepad SF Symbol coloured with a hard-stop
+/// gradient — red on the left half, blue on the right. A nod to
+/// Bologna's rossoblù home kit. Hard stops keep the colours discrete
+/// (no magenta blend in the middle).
 struct BrandMark: View {
-    private let size: CGFloat = 14
-
     var body: some View {
-        // Base layer: full gamepad in blue. The overlay paints the left
-        // half red by masking a half-width rectangle onto a red copy.
         Image(systemName: "gamecontroller.fill")
-            .font(.system(size: size, weight: .bold))
-            .foregroundStyle(brandBlue)
-            .overlay(
-                Image(systemName: "gamecontroller.fill")
-                    .font(.system(size: size, weight: .bold))
-                    .foregroundStyle(brandRed)
-                    .mask(
-                        GeometryReader { geo in
-                            Rectangle()
-                                .frame(width: geo.size.width / 2)
-                        }
-                    )
+            .font(.system(size: 14, weight: .bold))
+            .foregroundStyle(
+                LinearGradient(
+                    stops: [
+                        .init(color: brandRed,  location: 0.5),
+                        .init(color: brandBlue, location: 0.5),
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
             )
     }
 }
@@ -77,18 +72,20 @@ struct BrandMark: View {
 // MARK: - Selection screen
 
 struct ContentView: View {
+    private static let backgroundGradient = LinearGradient(
+        colors: [
+            Color(red: 0.05, green: 0.07, blue: 0.14),
+            Color.black
+        ],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+
     var body: some View {
         NavigationStack {
             ZStack {
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.05, green: 0.07, blue: 0.14),
-                        Color.black
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .ignoresSafeArea()
+                Self.backgroundGradient
+                    .ignoresSafeArea()
 
                 VStack(alignment: .leading, spacing: 8) {
                     header
@@ -156,9 +153,9 @@ struct GameTile: View {
     private let tileWidth: CGFloat = 720
     private let tileHeight: CGFloat = 340
 
+    // The hero PNG already contains the game title and tagline — no
+    // text is overlaid on top.
     var body: some View {
-        // The hero PNG already contains the game title and tagline — we
-        // intentionally don't overlay any text on top.
         Image(game.imageName)
             .resizable()
             .aspectRatio(contentMode: .fill)
@@ -199,14 +196,13 @@ struct GamePlayerView: View {
     let game: Game
     @Environment(\.dismiss) private var dismiss
 
-    /// 0 prima dei 0.5s di grace, poi 0..1 nei successivi 2s.
+    /// 0 prima della grace, poi animato a 1 nei 2s successivi.
     @State private var holdProgress: CGFloat = 0
-    @State private var isHolding = false
     @State private var showConfirm = false
     @State private var holdTask: Task<Void, Never>?
 
     private let preFeedbackDelay: TimeInterval = 0.5
-    private let totalHoldDuration: TimeInterval = 2.5
+    private let fillDuration: TimeInterval = 2.0
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -237,81 +233,57 @@ struct GamePlayerView: View {
 
     private var backHoldHotspot: some View {
         ZStack {
-            // Backdrop ring (visible only once holdProgress > 0).
-            Circle()
-                .stroke(.white.opacity(0.18), lineWidth: 4)
-                .frame(width: 56, height: 56)
-                .opacity(holdProgress > 0 ? 1 : 0)
+            if holdProgress > 0 {
+                Circle()
+                    .stroke(.white.opacity(0.18), lineWidth: 4)
+                    .frame(width: 56, height: 56)
 
-            // Bicolor filling arc: red sweeps the first half of the
-            // circle (right side, clockwise from 12), blue sweeps the
-            // second half (left side, back up to 12). Same rossoblù
-            // split as the header mark, never blended.
-            Circle()
-                .trim(from: 0, to: min(holdProgress, 0.5))
-                .stroke(brandRed, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                .frame(width: 56, height: 56)
-                .rotationEffect(.degrees(-90))
-                .opacity(holdProgress > 0 ? 1 : 0)
-
-            Circle()
-                .trim(from: 0.5, to: max(0.5, holdProgress))
-                .stroke(brandBlue, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                .frame(width: 56, height: 56)
-                .rotationEffect(.degrees(-90))
-                .opacity(holdProgress > 0.5 ? 1 : 0)
-
-            // Subtle inner glow when getting close.
-            Circle()
-                .fill(.white.opacity(0.08))
-                .frame(width: 56 * (0.85 + 0.15 * holdProgress),
-                       height: 56 * (0.85 + 0.15 * holdProgress))
-                .blur(radius: 6)
-                .opacity(Double(holdProgress))
+                // Red sweeps the right half of the circle (clockwise from
+                // 12 to 6), blue sweeps the left half back up. Same
+                // rossoblù split as the header mark, never blended.
+                arc(from: 0,   to: min(holdProgress, 0.5), color: brandRed)
+                arc(from: 0.5, to: max(0.5, holdProgress), color: brandBlue)
+            }
         }
         .frame(width: 90, height: 90)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { _ in
-                    if !isHolding { startHold() }
+                    if holdTask == nil { startHold() }
                 }
                 .onEnded { _ in
-                    // Don't cancel the ring if we already triggered the
-                    // dialog — the dialog itself is the "are you sure".
+                    // If the dialog is already up, leave the ring alone —
+                    // the dialog itself is the "are you sure".
                     if !showConfirm { cancelHold() }
                 }
         )
-        .animation(.easeOut(duration: 0.2), value: holdProgress)
+    }
+
+    private func arc(from: CGFloat, to: CGFloat, color: Color) -> some View {
+        Circle()
+            .trim(from: from, to: to)
+            .stroke(color, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+            .frame(width: 56, height: 56)
+            .rotationEffect(.degrees(-90))
     }
 
     private func startHold() {
-        isHolding = true
-        let started = Date()
-        holdTask?.cancel()
         holdTask = Task { @MainActor in
-            while !Task.isCancelled {
-                let elapsed = Date().timeIntervalSince(started)
-                if elapsed >= totalHoldDuration {
-                    holdProgress = 1
-                    showConfirm = true
-                    return
-                }
-                if elapsed < preFeedbackDelay {
-                    holdProgress = 0
-                } else {
-                    let t = (elapsed - preFeedbackDelay) / (totalHoldDuration - preFeedbackDelay)
-                    holdProgress = CGFloat(t)
-                }
-                try? await Task.sleep(nanoseconds: 16_000_000)
+            try? await Task.sleep(for: .seconds(preFeedbackDelay))
+            guard !Task.isCancelled else { return }
+            withAnimation(.linear(duration: fillDuration)) {
+                holdProgress = 1
             }
+            try? await Task.sleep(for: .seconds(fillDuration))
+            guard !Task.isCancelled else { return }
+            showConfirm = true
         }
     }
 
     private func cancelHold() {
         holdTask?.cancel()
         holdTask = nil
-        isHolding = false
         withAnimation(.easeOut(duration: 0.2)) {
             holdProgress = 0
         }
