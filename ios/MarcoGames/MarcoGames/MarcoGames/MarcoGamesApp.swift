@@ -3,8 +3,10 @@
 //  MarcoGames
 //
 //  Entry point dell'applicazione SwiftUI.
-//  Presenta una singola vista a schermo intero con il WKWebView che carica
-//  il gioco p5.js dal bundle locale.
+//  Presenta ContentView, che è il selettore di giochi. I modifier
+//  "immersivi" (no safe area, home indicator nascosto, schermo sempre
+//  acceso) vivono dentro GamePlayerView, non qui — così il menu di
+//  selezione resta una normale UI di sistema.
 //
 
 import SwiftUI
@@ -14,15 +16,8 @@ struct MarcoGamesApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                // Togliamo ogni safe area / bordo: il gioco occupa tutto lo schermo.
-                .ignoresSafeArea()
-                // Nasconde l'indicatore home (la barretta in basso su iPhone moderni).
-                .persistentSystemOverlays(.hidden)
-                // Forza tema scuro: il gioco ha sfondi neri.
+                // Forza tema scuro: si abbina al menu e al canvas dei giochi.
                 .preferredColorScheme(.dark)
-                // Impedisce il dimming del display durante il gioco.
-                .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
-                .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         }
     }
 }

@@ -2,17 +2,23 @@
 
 Project-level notes about MarcoGames that are non-obvious from the code alone. README.md describes *what* the project is; SETUP.md walks through initial Xcode setup. This file captures *why* certain things are the way they are and what to watch out for when making changes.
 
-## The game is loaded from GitHub Pages, not bundled
+## Games are loaded from GitHub Pages, not bundled
 
-`GameWebView.swift` points the `WKWebView` at `https://marcocesari.github.io/new_super_mario_bros_2d_all_stars/`. The canonical source is `github.com/marcocesari/new_super_mario_bros_2d_all_stars` and Pages is enabled on `main`. To update the game, push to that repo — no iOS rebuild needed, no App Store re-submission.
+`ContentView.swift` declares a `Game.library` array of `(id, title, subtitle, url)` entries. Tapping a row pushes `GamePlayerView`, which hosts `GameWebView(url:)` — a `WKWebView` that loads that URL. The two games today:
+
+- `https://marcocesari.github.io/new_super_mario_bros_2d_all_stars/` (p5.js, source = `marcocesari/new_super_mario_bros_2d_all_stars`, Pages on `main /`)
+- `https://marcocesari.github.io/super_vexo/` (Three.js, source = `marcocesari/super_vexo`, Pages on `main /docs` — see "Adding a new game" below)
+
+To update a game, push to its repo — no iOS rebuild, no App Store re-submission.
 
 This repo used to bundle the game under `ios/MarcoGames/MarcoGames/WebAssets/` with an ugly stack of file:// workarounds (`_loadSoundNative` Web Audio shim, `allowFileAccessFromFileURLs` preferences, deferred sound loading). That's all gone. If you ever need to look at the workarounds (e.g. to ship an offline build), check git history before Apr 2026.
 
 Practical consequences:
 
 - **The app needs internet to start.** There's no offline fallback. If that's a problem, reintroduce bundle-local loading (see git history) or add a cache layer.
-- **GitHub Pages deploys take ~30s–2min** after push. Iterate on `index.html` locally in a browser first, then push.
+- **GitHub Pages deploys take ~30s–2min** after push. Iterate locally in a browser first, then push.
 - **The iOS app and a plain browser load the exact same URL.** The only runtime difference is `window.__p5NativeHost = true`, injected by `WKUserScript` in `GameWebView.swift` at `atDocumentStart`. All native-specific branches in the game code are gated on that flag.
+- **The gamepad/native bridge contract is shared across all games** — see `super_vexo/BRIDGE.md` for the protocol. Any new game just needs to honor that contract; no changes here.
 
 ## Native-aware patches live in Marco's game repo
 

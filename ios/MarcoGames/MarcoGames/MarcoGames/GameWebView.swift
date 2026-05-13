@@ -2,10 +2,14 @@
 //  GameWebView.swift
 //  MarcoGames
 //
-//  Wrapper SwiftUI intorno a un WKWebView che carica il gioco p5.js dal
-//  bundle locale dell'app. Si occupa anche di:
-//    - iniettare il flag window.__p5NativeHost (letto da native-gamepad-bridge.js)
+//  Wrapper SwiftUI intorno a un WKWebView che carica un gioco web (p5.js,
+//  Three.js, ...) dall'URL passato in input. Si occupa anche di:
+//    - iniettare il flag window.__p5NativeHost (letto dai bridge dei giochi)
 //    - creare e avviare il GamepadBridge che forwarda input gamepad nativi al web
+//
+//  L'URL arriva dal selettore (ContentView). Lo stesso contratto bridge
+//  funziona per tutti i giochi finché rispettano BRIDGE.md (vedi repo
+//  super_vexo) / la convenzione di mario.
 //
 
 import SwiftUI
@@ -13,12 +17,9 @@ import WebKit
 
 struct GameWebView: UIViewRepresentable {
 
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    let url: URL
 
-    // Game loaded from GitHub Pages — flipping to bundle-local would need the
-    // old loadFileURL + allowFileAccessFromFileURLs workarounds reinstated
-    // (see git history pre-Apr 2026).
-    private static let gameURL = URL(string: "https://marcocesari.github.io/new_super_mario_bros_2d_all_stars/")!
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
@@ -59,10 +60,8 @@ struct GameWebView: UIViewRepresentable {
         if #available(iOS 16.4, *) { webView.isInspectable = true }
         #endif
 
-        // Carica index.html dal bundle. Il path è
-        // WebAssets/new_super_mario_bros_2d_all_stars/index.html (mantenuto come
-        // cartella referenziata in Xcode, non "group", per preservare struttura).
-        webView.load(URLRequest(url: Self.gameURL))
+        // Carica il gioco dall'URL passato dal selettore.
+        webView.load(URLRequest(url: url))
 
         // Avviamo il ponte gamepad. Lo teniamo nel coordinator per evitare
         // che venga deallocato quando makeUIView finisce.

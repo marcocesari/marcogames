@@ -6,11 +6,19 @@ operativo li vede (tramite il framework `GameController`), ma il WebView non
 li espone alla Web Gamepad API. Questa app legge l'input gamepad via Swift e
 lo forwarda nel gioco web come se fosse un normale gamepad.
 
-Il gioco gira in remoto su GitHub Pages
-(`https://marcocesari.github.io/new_super_mario_bros_2d_all_stars/`) — la app
-iOS è solo il contenitore che carica quella URL dentro un `WKWebView` e
-collega il gamepad nativo. Aggiornare il gioco = push a GitHub, niente
-rebuild iOS.
+I giochi girano in remoto su GitHub Pages — la app iOS è solo il
+contenitore che li carica dentro un `WKWebView` e collega il gamepad
+nativo. Aggiornare un gioco = push al suo repo, niente rebuild iOS.
+
+Giochi inclusi al momento:
+
+- **New Super Mario Bros 2D — All Stars** (p5.js):
+  `https://marcocesari.github.io/new_super_mario_bros_2d_all_stars/`
+- **Super Vexo and the Mystery of the System** (Three.js):
+  `https://marcocesari.github.io/super_vexo/`
+
+`ContentView` mostra un menu con i giochi disponibili; toccando una
+voce si apre `GamePlayerView` con il `WKWebView` a tutto schermo.
 
 ## Architettura in breve
 
@@ -70,13 +78,17 @@ repo separato `github.com/marcocesari/new_super_mario_bros_2d_all_stars`.
 Leggi [SETUP.md](SETUP.md). Ti porta da "zero Xcode installato" fino al
 gioco che gira sull'iPhone/iPad col gamepad Bluetooth.
 
-## Aggiungere un nuovo gioco p5.js
+## Aggiungere un nuovo gioco
 
-1. Scrivi/hostalo su GitHub Pages (o qualunque HTTPS).
-2. Includi `src/native-gamepad-bridge.js` e usa `navigator.getGamepads()`
-   per leggere l'input.
-3. In `GameWebView.swift` sostituisci l'URL con quello del nuovo gioco
-   (oppure aggiungi una UI di selezione).
+1. Scrivi/hostalo su GitHub Pages (o qualunque HTTPS). Se usa un
+   bundler (Vite, ecc.), o committi `docs/` e configuri Pages su
+   `main /docs` (come `super_vexo`), oppure usi una Action di build.
+   Se è plain JS senza build step, Pages serve direttamente da `main /`
+   (come `new_super_mario_bros_2d_all_stars`).
+2. Includi il bridge gamepad seguendo `BRIDGE.md` (nel repo `super_vexo`)
+   e usa `navigator.getGamepads()` per leggere l'input.
+3. Aggiungi un nuovo entry in `Game.library` dentro `ContentView.swift`.
+   Niente altro: il `GameWebView` accetta già qualsiasi URL.
 
 ## Stato
 
